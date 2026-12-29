@@ -41,6 +41,18 @@ const DESCRIPTIONS: Record<View, string> = {
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 
+/** Same as roundRect(), which iPhones before iOS 16 don't have. */
+function rounded(ink: CanvasRenderingContext2D, { x, y, w, h }: Box) {
+  const r = Math.min(5, w / 2, h / 2);
+  ink.beginPath();
+  ink.moveTo(x + r, y);
+  ink.arcTo(x + w, y, x + w, y + h, r);
+  ink.arcTo(x + w, y + h, x, y + h, r);
+  ink.arcTo(x, y + h, x, y, r);
+  ink.arcTo(x, y, x + w, y, r);
+  ink.closePath();
+}
+
 function setup() {
   document.querySelectorAll<HTMLElement>("[data-bricks]").forEach(start);
 }
@@ -255,8 +267,7 @@ function start(root: HTMLElement) {
     };
     top.strokeStyle = "#fff";
     top.lineWidth = 2;
-    top.beginPath();
-    top.roundRect(frame.x, frame.y, frame.w, frame.h, 5);
+    rounded(top, frame);
     top.stroke();
     // Above the frame, or just inside it when there is no room.
     const inside = frame.y < 20;

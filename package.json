@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build && jampack ./dist",
+    "build": "astro check && astro build && jampack ./dist && node scripts/widen-support.mjs",
     "preview": "astro preview",
     "preview:cloudflare": "wrangler dev --local",
     "deploy": "wrangler deploy",
