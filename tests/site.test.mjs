@@ -264,3 +264,15 @@ test("a new post is announced above the journal while it is new", async () => {
   }
   assert.doesNotMatch(posts, /<a[^>]*\bnew-thought\b/);
 });
+
+test("the scripts avoid a canvas method older iPhones lack", async () => {
+  const files = await readdir(new URL("_astro/", dist));
+  for (const file of files.filter(name => name.endsWith(".js")))
+    assert.doesNotMatch(await read(`_astro/${file}`), /\.roundRect\(/, file);
+});
+
+test("older iPhones understand the screen sizes in the styles", async () => {
+  const files = await readdir(dist, { recursive: true });
+  for (const file of files.filter(name => /\.(css|html)$/.test(name)))
+    assert.doesNotMatch(await read(file), /@media[^{]*\(width\s*[<>]/, file);
+});
