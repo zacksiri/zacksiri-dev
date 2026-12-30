@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "preview:cloudflare": "wrangler dev --local",
     "deploy": "wrangler deploy",
+    "deploy:journal": "wrangler deploy -c wrangler.journal.jsonc",
     "deploy:dry-run": "wrangler deploy --dry-run",
     "sync": "astro sync",
     "sync:repos": "node scripts/sync-repos.mjs",

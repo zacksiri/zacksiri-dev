@@ -1,0 +1,26 @@
+{
+  // The weekly journal writer. See "Weekly journal drafts" in README.md.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "zacksiri-journal",
+  "main": "./worker/journal.ts",
+  "compatibility_date": "2026-10-23",
+  "upload_source_maps": true,
+  // Nothing can call it from outside. It only runs on its schedule.
+  "workers_dev": false,
+  "preview_urls": false,
+  // 02:00 UTC every day. It drafts once a week, and the other days are for catching
+  // up if the LLM server was off.
+  "triggers": { "crons": ["0 2 * * *"] },
+  "vars": {
+    // The model's name, as the LLM server lists it.
+    "LLM_MODEL": "SET_ME",
+  },
+  "vpc_services": [
+    // The ID that Cloudflare gives the VPC service.
+    { "binding": "LLM", "service_id": "SET_ME", "remote": true },
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true },
+  },
+}
