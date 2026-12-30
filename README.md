@@ -129,6 +129,41 @@ address, which Workers share. To raise the limit, create a
 mise exec -- npx wrangler secret put GITHUB_TOKEN
 ```
 
+## Weekly journal drafts
+
+`worker/journal.ts` is a second Worker, `zacksiri-journal`. Every morning at 02:00 UTC
+it looks for a finished week with no journal entry. If it finds one, it sends that
+week's public pull requests to a private LLM and opens a pull request with the draft
+into `develop`. Nothing reaches the site until that is merged and published. If the LLM
+server is off, the next morning tries again, up to two weeks back.
+
+It is deployed separately from the site, so a tunnel or token problem can't stop the
+site from publishing. The counts come from GitHub, not from the model, and links to
+anything outside that week's list are removed. This site's own pull requests are left out.
+
+The LLM server needs an OpenAI-style `/v1/chat/completions` address, which Ollama, vLLM,
+LM Studio and llama.cpp all have. A busy week is about 16,000 tokens, so give the
+model a context of at least 32,000. Ollama's default can be smaller, and it then drops
+the start of the list without saying so.
+
+To set it up:
+
+1. In Cloudflare, create a tunnel and run `cloudflared` (2025.7.0 or newer) on the LLM
+   server, or on a machine that can reach it. It needs outbound UDP on port 7844.
+   Don't add a public hostname.
+2. Create a [VPC service](https://developers.cloudflare.com/workers-vpc/configuration/vpc-services/)
+   of type HTTP that points at the tunnel, with the LLM server's host and port as seen
+   from that machine.
+3. Put the service's ID and the model's name in `wrangler.journal.jsonc`.
+4. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new)
+   for this repository only, with "Contents" and "Pull requests" set to read and write.
+5. Deploy, then store the token. `LLM_API_KEY` is optional, for a server that asks for one.
+
+```sh
+mise exec -- npm run deploy:journal
+mise exec -- npx wrangler secret put JOURNAL_GITHUB_TOKEN -c wrangler.journal.jsonc
+```
+
 Branch previews don't get production secrets. The cache doesn't work on their
 `workers.dev` addresses either, so a preview asks GitHub on every visit.
 
